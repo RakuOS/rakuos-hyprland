@@ -2,11 +2,11 @@
 
 Reload after editing: `SUPER + SHIFT + R`
 
-> **Important for existing users.** This folder is *copied* into your home on
-> the first login for each desktop environment. From then on Hyprland reads the
-> copy in your own home, so edit the files there. Changes to files you already
-> have are **not** overwritten; brand-new files added to the skel (for example
-> `~/.config/noctalia/rakuos-plugins.toml`) **are** copied on a later login.
+> **Important for existing users.** This folder is *copied* into your home the
+> first time you log in on this desktop environment. From then on Hyprland reads
+> the copy in your own home, so edit the files there — changes to `/etc/skel`
+> only reach accounts that have not been populated yet, and are copied without
+> overwriting anything you already have.
 
 ---
 
@@ -41,14 +41,11 @@ These variables are read by:
 **`config/variables.lua`**
 
 ```lua
-TERMINAL      = "ghostty"
-FILE_MANAGER  = "nautilus"
-BROWSER       = "firefox"
-EDITOR        = "zed"
-CALCULATOR    = "gnome-calculator"
-MUSIC_PLAYER  = "mpv"
-VIDEO_PLAYER  = "mpv"
-IMAGE_VIEWER  = "nomacs"
+TERMINAL     = "ghostty"
+FILE_MANAGER = "nautilus"
+BROWSER      = "firefox"
+EDITOR       = "zed"
+CALCULATOR   = "gnome-calculator"
 ```
 
 `binds.lua` reads these variables, so this is the only file you need to touch —
@@ -78,12 +75,11 @@ Shortcuts worth knowing:
 | `SUPER + 1..9` | Switch workspace |
 | `SUPER + SHIFT + 1..9` | Send window to workspace |
 | `SUPER + 0` | `gaming` workspace |
-| `SUPER + ALT + W` / `A` | Layout / animation picker (Noctalia plugin) |
 | `SUPER + S` | Scratchpad |
 | `SUPER + F` / `SHIFT + F` | Fullscreen / maximize |
 | `SUPER + SHIFT + S` | Send window to scratchpad |
 | `Print` / `SHIFT + Print` | Screenshot region / monitor (Noctalia) |
-| `SUPER + ALT` + click-drag / right-drag | Move / resize window (mouse:272 / mouse:273) |
+| `SUPER + ALT` + click-drag | Move window (mouse:272) |
 | `SUPER + SHIFT + R` | Reload config |
 | `SUPER + SHIFT + O` / `ALT + O` / `CTRL + O` | GloView: overview / desktop mode / all workspaces |
 
@@ -120,52 +116,46 @@ is not here** — that lives in `monitors.lua`.
 
 ## Layouts and animations
 
-- **Layout** — `config/misc.lua`. The active layout is set on the last line
-  (`scrolling` by default). `mindset/hypr-layouts` rewrites that line when you
-  pick another layout from its panel, so the choice survives reboot.
+- **Layout** — `config/misc.lua`. The active layout is forced to `scrolling` on
+  the last line. The `dwindle` / `master` / `swapsplit` values can be changed
+  there.
 - **Layout presets** — `layouts/fair.lua` (automatic grid), `layouts/deck.lua`.
   Reachable via `SUPER + ALT + W` (the Noctalia panel).
 - **Animations** — `config/animations.lua`. Switch preset by changing one line:
 
   ```lua
-  ANIMATION_PRESET = "optimized" -- air, minimal, rage, smooth, ...
+  ANIMATION_PRESET = "bounce"   -- air, minimal, rage, smooth, ...
   ```
 
-  The full list is in `config/animations_presets/`. `mindset/hypr-animations`
-  rewrites that same line when you pick a preset, so the choice survives reboot.
+  The full list is in `config/animations_presets/`.
 
 ---
 
-## Bundled plugins (Noctalia)
+## Optional plugins (Noctalia)
 
-RakuOS enables these by default through
-`~/.config/noctalia/rakuos-plugins.toml` (copied from `/etc/skel` on first
-login). No manual setup is required. The same file registers the source:
+Some settings are easier through a Noctalia plugin than by editing Lua. All of
+them are optional — nothing here is required for a working session.
 
-<https://github.com/tofan79/mindset-noctalia-plugins.git>
+Source: <https://github.com/tofan79/mindset-noctalia-plugins>
+
+These two are the recommended ones: between them they cover the fiddly parts of
+this config — switching tiling layouts (including your own `deck.lua` and
+`fair.lua`) and picking an animation preset — without hand-editing Lua.
 
 | Plugin | API | What it does |
 |---|---|---|
 | `mindset/hypr-layouts` | 13 | Per-workspace tiling layout picker. Auto-detects your custom `layouts/*.lua` on top of the built-ins |
 | `mindset/hypr-animations` | 13 | Animation preset picker, reads `config/animations_presets/` |
-| `mindset/better-displays` | 13 | Per-monitor resolution, scale and position from the bar |
 
-`better-displays` writes its changes to `config/monitors.lua` (plus its own JSON
-state). It replaces a single-line rule whose output is a literal name such as
-`"eDP-1"`. The skel keeps the generic `MONITOR1` form, so on the first change
-the plugin appends its own explicit rule; that later rule is the one that takes
-effect for that output.
-
-A fourth source, `rakuos`, points to the RakuOS plugin catalog. It is scanned,
-but none of its plugins (`desktop-icons`, `global-menu`, `dock`,
-`window-decoration`) are enabled by default. Pick them in **Settings → Plugins**.
-
-If you disabled one of them in Settings and want it back:
+### Install
 
 ```bash
+# register the source (Noctalia fetches it at startup)
+noctalia msg plugins source add mindset git https://github.com/tofan79/mindset-noctalia-plugins.git
+
+# enable what you want
 noctalia msg plugins enable mindset/hypr-layouts
 noctalia msg plugins enable mindset/hypr-animations
-noctalia msg plugins enable mindset/better-displays
 ```
 
 Verify with `noctalia msg plugins list | grep mindset`.
@@ -173,9 +163,10 @@ Verify with `noctalia msg plugins list | grep mindset`.
 Edits inside a `.luau` plugin file hot-reload. Changes to the manifest
 (`plugin.toml`) need a full config reload.
 
-Both pickers are wired in `config/binds.lua`: `SUPER + ALT + W` opens
-`mindset/hypr-layouts:panel`, and `SUPER + ALT + A` opens
-`mindset/hypr-animations:panel`.
+`hypr-layouts` is already wired to `SUPER + ALT + W` in `config/binds.lua` via
+`mindset/hypr-layouts:panel`, so enabling that plugin is all it takes for that
+shortcut to work. `hypr-animations` has no bind — open it from the Noctalia
+plugin list.
 
 ### GloView (Mission Control-style overview)
 
@@ -203,9 +194,9 @@ if hl.plugin.gloview then
 end
 ```
 
-Inside the Hyprland config, only those two files reference it. To disable
-GloView, comment the `hl.plugin.load` line; the guarded binds then register
-nothing and raise no error.
+Those two files are the only places that reference it. To disable GloView,
+comment the `hl.plugin.load` line; the guarded binds then register nothing and
+raise no error.
 
 
 ---
@@ -215,11 +206,10 @@ nothing and raise no error.
 | File | Contents |
 |---|---|
 | `config/inputs.lua` | Mouse sensitivity, touchscreen gestures, natural scroll |
-| `config/monitors.lua` | Single-line monitor rule; kept in sync by `mindset/better-displays` |
 | `config/windowrules.lua` | Per-app rules: float, size, opacity, auto-routing to the `gaming` workspace |
-| `config/autostart.lua` | Runs `noctalia` and `xhost` on Hyprland start. Other autostart apps come from XDG autostart because UWSM manages the session |
+| `config/autostart.lua` | Runs on Hyprland start (`noctalia`, clipboard history) |
 | `config/lid.lua` | Close the laptop lid → lock and suspend |
-| `config/environment.lua` | Active `XCURSOR_*` / `HYPRCURSOR_*` values; NVIDIA variables are commented out. For UWSM-wide env, edit `~/.config/uwsm/env` |
+| `config/environment.lua` | NVIDIA environment variables (commented out). If you use UWSM, edit `~/.config/uwsm/env` instead |
 | `noctalia.lua` | **Generated** — theme colors. Overwritten whenever the theme changes in Noctalia |
 
 ---
