@@ -117,6 +117,11 @@ rum install -y --skip-broken --skip-unavailable \
   ${RAKUOS_WELCOME_PKG} \
   rakuos-shell-picker \
 
+## The whole Colloid icon pack (every colorscheme and folder color, the Light
+## versions). rakuos-branding only brings Colloid and Colloid-Dark; the full
+## pack is opt-in on Origami, so it is installed here, per desktop image.
+rum install -y rakuos-icon-theme-full
+
 ## Kitty is replaced by ghostty, and wofi is used by neither Noctalia nor the
 ## Noctalia Greeter. kitty-terminfo goes with it: ghostty ships its own
 ## xterm-ghostty terminfo, so a kitty terminal type is referenced by nothing.
